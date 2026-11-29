@@ -1,0 +1,52 @@
+# Flags a push to main by anyone who is not a maintainer, as an unreviewed-on-main issue.
+# Why and what happens next: CONTRIBUTING.md#main-watch. Callers: README.md, "Calling the Main Watch".
+name: main-watch
+
+on:
+  workflow_call:
+    inputs:
+      as_user:
+        description: Test only. Treat the push as made by this user
+        type: string
+        default: ''
+      before:
+        description: Test only. The commit main was at before the push
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Flag a push by a non-maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PUSHER: ${{ inputs.as_user || github.actor }}
+          BEFORE: ${{ inputs.before || github.event.before }}
+          AFTER: ${{ github.event.after || github.sha }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          set -eu
+          # Someone with no access to the repo (a bot, a removed volunteer) gets role "none".
+          role=$(gh api "repos/$REPO/collaborators/$PUSHER/permission" --jq .role_name 2>/dev/null || echo none)
+          case "$role" in
+            admin|maintain) echo "$PUSHER is a maintainer ($role): nothing to flag."; exit 0 ;;
+          esac
+          line='"- \(.sha) \(.commit.message | split("\n")[0])"'
+          # A push that creates main, or a test run without a start commit, has no range: list its head only.
+          if [ -z "$(printf '%s' "$BEFORE" | tr -d 0)" ]; then
+            commits=$(gh api "repos/$REPO/commits/$AFTER" --jq "$line")
+          else
+            commits=$(gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq ".commits[] | $line")
+          fi
+          gh label create unreviewed-on-main -R "$REPO" --force --color B60205 \
+            --description "A non-maintainer pushed to main; deploys wait until a maintainer closes this" >/dev/null
+          gh issue create -R "$REPO" --label unreviewed-on-main \
+            --title "Unreviewed change on main, pushed by $PUSHER" \
+            --body "$(printf '%s pushed to `main` without a maintainer (role: %s). Commits:\n\n%s\n\nA maintainer reviews them, fixes or reverts what needs it, and closes this issue. Deploys refuse to run while it is open ([why](%s/GLTA-Tech/.github/blob/main/CONTRIBUTING.md#main-watch)).' "$PUSHER" "${role:-none}" "$commits" "$SERVER")"
+          echo "Flagged: $PUSHER ($role) pushed to main."
