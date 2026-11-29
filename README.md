@@ -8,7 +8,7 @@
 |---|---|
 | `CONTRIBUTING.md` | The org's rules: roles, how a change goes in, working with AI, main watch |
 | `pull_request_template.md` | The default pull request template |
-| `ISSUE_TEMPLATE/` | The default issue form |
+| `.github/ISSUE_TEMPLATE/` | The default issue form (GitHub reads it only from this folder) |
 | `.github/workflows/main-watch.yml` | Reusable workflow: opens an `unreviewed-on-main` issue when a non-maintainer pushes to `main` ([CONTRIBUTING.md](CONTRIBUTING.md#main-watch)) |
 | `.github/workflows/test.yml` | Runs `tests/` on every push and pull request |
 | `tests/` | Tests of the main watch script, run against the workflow file itself |
