@@ -13,7 +13,7 @@ A repo's own `CONTRIBUTING.md`, when it has one, adds that repo's rules to these
 | **Maintainer** | Admin or Maintain | Marks issues `ready`, reviews and merges pull requests, deploys to production, holds the production keys |
 | **Volunteer** | Write | Picks up `ready` issues, works on branches, opens pull requests, checks changes on staging |
 
-The repo's `CODEOWNERS` file names who reviews what.
+The org's `maintainers` and `volunteers` teams grant these roles on each repo, and the repo's `CODEOWNERS` file names who reviews what.
 
 ## How a Change Goes In
 
