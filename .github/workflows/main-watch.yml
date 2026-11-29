@@ -33,7 +33,7 @@ jobs:
         run: |
           set -eu
           # Someone with no access to the repo (a bot, a removed volunteer) gets role "none".
-          role=$(gh api "repos/$REPO/collaborators/$PUSHER/permission" --jq .role_name 2>/dev/null || echo none)
+          role=$(gh api "repos/$REPO/collaborators/$PUSHER/permission" --jq .role_name 2>/dev/null) || role=none
           case "$role" in
             admin|maintain) echo "$PUSHER is a maintainer ($role): nothing to flag."; exit 0 ;;
           esac

@@ -15,7 +15,8 @@ printf '%s' "$*" | tr '\\n' '|' >> "$GH_LOG"
 echo >> "$GH_LOG"
 case "$*" in
   *collaborators/*/permission*)
-    [ "$FAKE_ROLE" = missing ] && exit 1
+    # Like gh on a 404: the error body goes to stdout, then a failing exit.
+    [ "$FAKE_ROLE" = missing ] && { echo '{"message":"not a user","status":"404"}'; exit 1; }
     echo "$FAKE_ROLE" ;;
   *compare/*) printf '%s\\n' "- aaa111 First" "- bbb222 Second" ;;
   *commits/*) echo "- ccc333 Only" ;;
@@ -74,7 +75,8 @@ class MainWatchTest(unittest.TestCase):
 
     def test_someone_without_access_is_flagged(self):
         [issue] = self.issues(self.watch("missing", pusher="some-bot"))
-        self.assertIn("role: none", issue)
+        self.assertIn("(role: none)", issue)
+        self.assertNotIn("404", issue)
 
 
 if __name__ == "__main__":
