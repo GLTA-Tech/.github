@@ -31,7 +31,7 @@ AI tools are welcome. These rules keep their output useful:
 - **Show it working.** A screenshot or real output from your own run or from staging. "Tests pass" is not enough on its own.
 - **Small and on topic.** One issue per pull request; nothing the issue didn't ask for.
 - **Your agent reads the repo's `AGENTS.md`** (Claude Code reads `CLAUDE.md`, which imports it): how to test, what never to touch.
-- **Agents never push to `main`, force-push, or deploy.** Each repo's shared `.claude/settings.json` makes Claude Code ask before a push to `main` and refuse a force-push. Other tools rely on `AGENTS.md`.
+- **Agents never push to `main` or force-push, and deploy only on a maintainer's yes.** The yes comes from the maintainer the agent works for, and covers that one deploy. A volunteer's agent never deploys. Each repo's shared `.claude/settings.json` makes Claude Code ask before a push to `main` and refuse a force-push. Other tools rely on `AGENTS.md`.
 
 ## Main Watch
 
